@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142b4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Market Manager">
+<title>পার্সোনাল বাজার ম্যানেজার</title>
+<style>
+  :root {
+    --navy: #142b4a;
+    --navy-light: #234674;
+    --gold: #d4af37;
+    --gold-dark: #b89424;
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --ink: #172033;
+    --muted: #5a6a80;
+    --line: #dce4ee;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+    --blue-bg: #e7eef8;
+    --radius: 16px;
+    --shadow: 0 4px 14px rgba(20, 43, 74, 0.07);
+  }
+
+  /* Dynamic Font Scale Classes */
+  html.font-normal { font-size: 16px; }
+  html.font-large  { font-size: 18.5px; }
+  html.font-xlarge { font-size: 21px; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", "SolaimanLipi", "Kalpurush", sans-serif;
+    line-height: 1.45;
+    padding-bottom: 52px;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: #fff;
+    padding: 20px 14px 18px;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(20, 43, 74, 0.18);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 8px;
+  }
+  header p {
+    margin: 6px auto 0;
+    color: #dbe7f5;
+    font-size: 0.92rem;
+    max-width: 680px;
+    padding: 2px 8px;
+    border-radius: 8px;
+  }
+
+  /* Controls Bar (Font + Language + Edit Mode) */
+  .controls-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .topbar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: rgba(255, 255, 255, 0.13);
+    padding: 6px 10px;
+    border-radius: 99px;
+  }
+  .topbar span {
+    font-size: 0.82rem;
+    color: #eef4fc;
+    font-weight: 600;
+    padding: 0 4px;
+  }
+  .pill-btn {
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    background: transparent;
+    color: #fff;
+    border-radius: 99px;
+    padding: 6px 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 36px;
+    transition: all 0.15s ease;
+  }
+  .pill-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #142033;
+  }
+  .edit-mode-btn {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1.5px dashed rgba(255, 255, 255, 0.7);
+    color: #fff;
+    border-radius: 99px;
+    padding: 7px 15px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 38px;
+    transition: all 0.15s ease;
+  }
+  .edit-mode-btn.active {
+    background: #fef08a;
+    border: 1.5px solid var(--gold);
+    color: #142033;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35);
+  }
+
+  /* Edit Mode Visual Indicators */
+  body.edit-mode .editable {
+    outline: 2px dashed var(--gold);
+    outline-offset: 2px;
+    border-radius: 6px;
+    cursor: text;
+    background: rgba(254, 249, 195, 0.25);
+  }
+  header .editable {
+    color: #fff;
+  }
+  body.edit-mode header .editable {
+    background: rgba(255, 255, 255, 0.15);
+    outline-color: #fde047;
+  }
+  body.edit-mode .editable:focus {
+    outline: 2px solid #2563eb;
+    background: #fff;
+    color: var(--ink);
+  }
+  .edit-banner {
+    display: none;
+    background: #fef9c3;
+    border: 1.5px solid #eab308;
+    color: #713f12;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin: 12px 0 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  body.edit-mode .edit-banner {
+    display: flex;
+  }
+
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 12px 24px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 14px 0;
+    box-shadow: var(--shadow);
+  }
+  h2 {
+    font-size: 1.18rem;
+    margin: 0 0 14px;
+    color: var(--navy);
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  h3 {
+    font-size: 1.05rem;
+    color: var(--navy);
+    margin: 0;
+    font-weight: 800;
+  }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .stat {
+    background: #f5f8fc;
+    border: 1px solid #e4ebf4;
+    border-radius: 13px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .stat small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .stat strong {
+    display: block;
+    color: var(--navy);
+    font-size: 1.25rem;
+    margin-top: 4px;
+    font-weight: 800;
+    word-break: break-word;
+  }
+  .stat strong.over-budget { color: var(--red); }
+
+  /* Inputs & Labels */
+  label {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  input, select {
+    font: inherit;
+    font-size: 1rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 10px 12px;
+    background: #fff;
+    color: var(--ink);
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(20, 43, 74, 0.12);
+  }
+  input[type="checkbox"] {
+    width: 26px;
+    height: 26px;
+    min-height: 26px;
+    accent-color: var(--green);
+    cursor: pointer;
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .formgrid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+
+  /* Buttons */
+  button {
+    font: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
+    border: 0;
+    border-radius: 12px;
+    padding: 10px 14px;
+    min-height: 44px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+  }
+  button:active { transform: scale(0.97); }
+  .gold { background: var(--gold); color: #142033; }
+  .gold:hover { background: var(--gold-dark); }
+  .blue { background: var(--blue-bg); color: var(--navy); }
+  .green { background: var(--green-bg); color: var(--green); }
+  .red { background: var(--red-bg); color: var(--red); }
+  .btn-sm {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 0.82rem;
+    border-radius: 9px;
+  }
+  .btns {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  /* Progress Bar */
+  .progress {
+    height: 11px;
+    background: #e6ecf4;
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 14px 0 8px;
+  }
+  .progress span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), #e5c34d);
+    width: 0;
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+
+  /* Offline Banner */
+  .offline-note {
+    background: #eef6ff;
+    border: 1px solid #c7ddf8;
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 0.86rem;
+    color: #1d3c63;
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  /* Status & Hints */
+  .hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin: 10px 0 0;
+  }
+  .status {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--green);
+    margin-top: 8px;
+    min-height: 20px;
+  }
+
+  /* Category Header */
+  .categoryhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 8px 12px;
+    background: #f0f4fa;
+    border-radius: 10px;
+    border-left: 4px solid var(--navy);
+  }
+  .categoryhead:first-child { margin-top: 4px; }
+  .cat-title-input {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--navy);
+    background: transparent;
+    border: 1.5px solid transparent;
+    padding: 4px 8px;
+    min-height: 36px;
+    border-radius: 8px;
+    flex: 1;
+  }
+  body.edit-mode .cat-title-input {
+    border: 1.5px dashed var(--gold);
+    background: #fff;
+  }
+  .cat-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .cat-del-btn {
+    display: none;
+    background: var(--red-bg);
+    color: var(--red);
+    min-height: 34px;
+    padding: 4px 9px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+  }
+  body.edit-mode .cat-del-btn {
+    display: inline-flex;
+  }
+  .badge {
+    background: #fff;
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 0.82rem;
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+  }
+
+  /* Market Item Row */
+  .item {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) 115px 125px 46px;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 4px;
+    border-bottom: 1px solid #edf1f7;
+  }
+  .item:last-child { border-bottom: 0; }
+  .item-top { display: contents; }
+  .item-controls { display: contents; }
+
+  .item .name {
+    border: 1.5px solid transparent;
+    background: transparent;
+    padding: 6px 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    min-height: 42px;
+  }
+  .item .name:focus {
+    background: #fff;
+    border-color: var(--navy);
+  }
+  .item.checked .name {
+    text-decoration: line-through;
+    color: #7b8798;
+  }
+  .item .qty, .item .price {
+    padding: 8px 10px;
+    font-size: 0.95rem;
+    min-height: 44px;
+  }
+  .item .del {
+    padding: 0;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    font-size: 1.25rem;
+    border-radius: 11px;
+    flex-shrink: 0;
+  }
+
+  /* Receipt */
+  #receipt {
+    background: #fff;
+    padding: 18px 15px;
+    border: 2px dashed #9aa9bd;
+    border-radius: 14px;
+  }
+  #receipt h2 {
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 2px;
+    font-size: 1.3rem;
+  }
+  #receipt .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .receipt-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 12px;
+    font-size: 0.94rem;
+  }
+  th, td {
+    padding: 9px 6px;
+    border-bottom: 1px solid #e5eaf0;
+    text-align: left;
+  }
+  th { color: var(--navy); font-weight: 800; }
+  th:last-child, td:last-child { text-align: right; white-space: nowrap; }
+  .sum td {
+    font-weight: 800;
+    font-size: 1.04rem;
+    border-top: 2px solid var(--navy);
+    color: var(--navy);
+  }
+
+  /* Toast Notification */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%) translateY(90px);
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 99px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    z-index: 9999;
+    max-width: 92vw;
+    text-align: center;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Custom Confirm Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 10000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px;
+    width: 100%;
+    max-width: 360px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    text-align: center;
+  }
+  .modal p {
+    margin: 0 0 18px;
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Mobile Ergonomics */
+  @media (max-width: 680px) {
+    .formgrid { grid-template-columns: 1fr 1fr; }
+    .formgrid .field:first-child { grid-column: 1 / -1; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid .stat:last-child { grid-column: 1 / -1; }
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      padding: 12px 6px;
+    }
+    .item-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .item-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 48px;
+      gap: 8px;
+      padding-left: 36px;
+    }
+    .item .name {
+      flex: 1;
+      padding: 6px 4px;
+    }
+    .item .del {
+      width: 48px;
+      height: 46px;
+    }
+    .btns button { flex: 1 1 auto; }
+  }
+
+  /* Print / PDF Styles */
+  @media print {
+    html { font-size: 14px !important; }
+    body { background: #fff; padding: 0; }
+    header, .no-print, #dashboard, #editor, #itemsSection, #toast, .modal-backdrop, .edit-banner {
+      display: none !important;
+    }
+    main { padding: 0; margin: 0; max-width: none; }
+    .card { border: 0; box-shadow: none; padding: 0; margin: 0; }
+    #receipt { border: 0; padding: 0; }
+    #receipt .editable { outline: none !important; background: transparent !important; }
+    #receipt h2 { font-size: 22px; }
+    table { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="appTitle" class="editable" data-text-key="appTitle"></h1>
+  <p id="appSubtitle" class="editable" data-text-key="appSubtitle"></p>
+
+  <div class="controls-wrap no-print">
+    <!-- Language Switcher -->
+    <div class="topbar" role="group" aria-label="Language">
+      <button type="button" class="pill-btn lang-btn" data-lang="bn">বাংলা</button>
+      <button type="button" class="pill-btn lang-btn" data-lang="en">English</button>
+    </div>
+
+    <!-- Font Size Controller -->
+    <div class="topbar" role="group" aria-label="Font size">
+      <span id="fontLabel"></span>
+      <button type="button" class="pill-btn font-btn" data-size="font-normal" id="fontNormalBtn"></button>
+      <button type="button" class="pill-btn font-btn" data-size="font-large" id="fontLargeBtn"></button>
+      <button type="button" class="pill-btn font-btn" data-size="font-xlarge" id="fontXLargeBtn"></button>
+    </div>
+
+    <!-- Edit Mode Toggle -->
+    <button type="button" class="edit-mode-btn" id="editModeBtn"></button>
+  </div>
+</header>
+
+<main>
+  <!-- Edit Mode Active Banner -->
+  <div class="edit-banner no-print" id="editBanner">
+    <span id="editBannerText"></span>
+    <button type="button" class="blue btn-sm" id="resetTextsBtn"></button>
+  </div>
+
+  <!-- Dashboard -->
+  <section class="card no-print" id="dashboard">
+    <h2 id="dashTitle" class="editable" data-text-key="dashTitle"></h2>
+    <div class="field">
+      <label for="budget" id="budgetLabel"></label>
+      <input id="budget" type="number" min="0" inputmode="decimal" value="10000">
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <small id="spentLabel"></small>
+        <strong id="spent">৳0</strong>
+      </div>
+      <div class="stat">
+        <small id="leftLabel"></small>
+        <strong id="left">৳10,000</strong>
+      </div>
+      <div class="stat">
+        <small id="checkedLabel"></small>
+        <strong id="checkedCount">0/0</strong>
+      </div>
+    </div>
+
+    <div class="progress">
+      <span id="bar"></span>
+    </div>
+
+    <div class="btns">
+      <button type="button" class="blue" id="saveBtn"></button>
+      <button type="button" class="blue" id="exportBtn"></button>
+      <button type="button" class="blue" id="importBtn"></button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <button type="button" class="red" id="clearChecks"></button>
+    </div>
+
+    <div class="status" id="status" aria-live="polite"></div>
+
+    <div class="offline-note" id="offlineNote"></div>
+  </section>
+
+  <!-- Add New Item -->
+  <section class="card no-print" id="editor">
+    <h2 id="addTitle" class="editable" data-text-key="addTitle"></h2>
+    <div class="formgrid">
+      <div class="field">
+        <label for="newName" id="newNameLabel"></label>
+        <input id="newName" type="text">
+      </div>
+      <div class="field">
+        <label for="newQty" id="newQtyLabel"></label>
+        <input id="newQty" type="text">
+      </div>
+      <div class="field">
+        <label for="newPrice" id="newPriceLabel"></label>
+        <input id="newPrice" type="number" min="0" inputmode="decimal">
+      </div>
+    </div>
+    <div class="field" style="margin-top: 10px;">
+      <label for="newCategory" id="newCatLabel"></label>
+      <select id="newCategory"></select>
+    </div>
+    <div class="btns">
+      <button type="button" class="gold" id="addItem" style="width: 100%;"></button>
+    </div>
+  </section>
+
+  <!-- Shopping List -->
+  <section class="card no-print" id="itemsSection">
+    <h2 id="listTitle" class="editable" data-text-key="listTitle"></h2>
+    <div id="list"></div>
+  </section>
+
+  <!-- Receipt -->
+  <section class="card" id="receiptSection">
+    <div id="receipt">
+      <h2 id="receiptTitle" class="editable" data-text-key="receiptTitle"></h2>
+      <div id="receiptSubtitle" class="subtitle editable" data-text-key="receiptSubtitle"></div>
+      <div class="receipt-meta">
+        <span><span id="dateLabel"></span> <span id="date"></span></span>
+        <span><span id="receiptNoLabel"></span> <span id="receiptNo"></span></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th id="thItem"></th>
+            <th id="thQty"></th>
+            <th id="thPrice"></th>
+          </tr>
+        </thead>
+        <tbody id="receiptRows"></tbody>
+        <tfoot>
+          <tr class="sum">
+            <td colspan="2" id="tfootSpent"></td>
+            <td id="receiptSpent">৳0</td>
+          </tr>
+          <tr>
+            <td colspan="2" id="tfootBudget"></td>
+            <td id="receiptBudget">৳10,000</td>
+          </tr>
+          <tr>
+            <td colspan="2" id="tfootLeft"></td>
+            <td id="receiptLeft">৳10,000</td>
+          </tr>
+        </tfoot>
+      </table>
+      <div id="receiptFooter" class="subtitle editable" data-text-key="receiptFooter" style="margin-top: 18px;"></div>
+    </div>
+
+    <div class="btns no-print">
+      <button type="button" class="gold" id="pdfBtn"></button>
+      <button type="button" class="blue" id="printBtn"></button>
+    </div>
+    <p class="hint no-print" id="pdfHint"></p>
+  </section>
+</main>
+
+<!-- Toast Message -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- Custom Confirmation Modal -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <p id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button type="button" class="blue" id="confirmCancel"></button>
+      <button type="button" class="red" id="confirmOk"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Inline Web App Manifest for PWA / Offline installation
+  (function injectManifest() {
+    try {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#142b4a"/><text x="64" y="84" font-size="68" text-anchor="middle">🛒</text></svg>`;
+      const iconUrl = "data:image/svg+xml," + encodeURIComponent(iconSvg);
+      const manifest = {
+        name: "Personal Market Manager",
+        short_name: "Market Manager",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f4f7fb",
+        theme_color: "#142b4a",
+        icons: [{ src: iconUrl, sizes: "128x128", type: "image/svg+xml" }]
+      };
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+      document.head.appendChild(link);
+    } catch (e) {}
+  })();
+
+  // Translations dictionary (Bengali & English)
+  const i18n = {
+    bn: {
+      pageTitle: "পার্সোনাল বাজার ম্যানেজার",
+      appTitle: "🛒 পার্সোনাল বাজার ম্যানেজার",
+      appSubtitle: "অফলাইন রেডি • পরিমাণ ও দাম এডিট • PDF রিসিট",
+      fontLabel: "লেখার সাইজ:",
+      fontNormal: "অ",
+      fontLarge: "অ+",
+      fontXLarge: "অ++",
+      editModeOff: "✏️ লেখা এডিট করুন",
+      editModeOn: "✅ এডিট শেষ",
+      editBannerText: "এডিট মোড চালু: হলুদ দাগ দেওয়া যেকোনো লেখায় ট্যাপ করে পরিবর্তন করুন অথবা ক্যাটাগরি মুছুন।",
+      resetTexts: "ডিফল্ট লেখা ফিরিয়ে আনুন",
+      dashTitle: "💰 বাজেট ড্যাশবোর্ড",
+      budgetLabel: "মোট বাজেট (৳)",
+      spentLabel: "মোট খরচ",
+      leftLabel: "বাজেটে বাকি",
+      checkedLabel: "কেনা হয়েছে",
+      saveBtn: "💾 সেভ করুন",
+      exportBtn: "⬇️ ব্যাকআপ",
+      importBtn: "⬆️ ইমপোর্ট",
+      clearChecks: "মার্ক মুছুন",
+      savedStatus: "✓ ফোনে অটো-সেভ হয়েছে",
+      saveErrorStatus: "সেভ করা যায়নি — ব্যাকআপ ডাউনলোড করুন",
+      offlineNote: "<strong>📴 নেট ছাড়াই ব্যবহার করুন:</strong> ফাইলটি ফোনের ব্রাউজারে ওপেন করে মেনু (⋮ বা Share) থেকে <b>“Add to Home Screen”</b> চাপুন। ইন্টারনেট ছাড়াই অ্যাপের মতো চলবে।",
+      addTitle: "➕ নতুন আইটেম যোগ করুন",
+      newNameLabel: "আইটেমের নাম",
+      newNamePlaceholder: "যেমন: আলু",
+      newQtyLabel: "পরিমাণ",
+      newQtyPlaceholder: "যেমন: ২ কেজি",
+      newPriceLabel: "দাম (৳)",
+      newPricePlaceholder: "যেমন: ৮০",
+      newCatLabel: "ক্যাটাগরি",
+      addItemBtn: "➕ তালিকায় যোগ করুন",
+      listTitle: "🧾 বাজারের তালিকা",
+      receiptTitle: "বাজারের রিসিট",
+      receiptSubtitle: "SHOPPING RECEIPT",
+      dateLabel: "তারিখ:",
+      receiptNoLabel: "রিসিট:",
+      thItem: "আইটেম",
+      thQty: "পরিমাণ",
+      thPrice: "দাম (৳)",
+      tfootSpent: "মোট খরচ",
+      tfootBudget: "বাজেট",
+      tfootLeft: "অবশিষ্ট",
+      receiptFooter: "বাজারের হিসাব — ধন্যবাদ",
+      emptyReceipt: "এখনও কোনো আইটেম মার্ক করা হয়নি",
+      pdfBtn: "📄 PDF রিসিট তৈরি",
+      printBtn: "🖨️ প্রিন্ট",
+      pdfHint: "PDF তৈরি করতে বাটনে চাপ দিয়ে প্রিন্ট ডায়ালগে “Save as PDF” নির্বাচন করুন।",
+      confirmCancel: "না, থাক",
+      confirmOk: "হ্যাঁ, করুন",
+      catDelBtn: "🗑️ মুছুন",
+      qtyPlaceholder: "পরিমাণ",
+      pricePlaceholder: "৳ দাম",
+      unnamedItem: "নামহীন আইটেম",
+      otherCategory: "অন্যান্য",
+      msgEnterName: "অনুগ্রহ করে আইটেমের নাম লিখুন",
+      msgItemAdded: name => `“${name}” তালিকায় যোগ হয়েছে`,
+      msgItemDeleted: "আইটেম মুছে ফেলা হয়েছে",
+      msgCatDeleted: "ক্যাটাগরি মুছে ফেলা হয়েছে",
+      msgSaved: "হিসাব ফোনে সেভ হয়েছে",
+      msgChecksCleared: "সব মার্ক মুছে ফেলা হয়েছে",
+      msgBackupExported: "ব্যাকআপ ফাইল ডাউনলোড হচ্ছে",
+      msgBackupImported: "ব্যাকআপ সফলভাবে ইমপোর্ট হয়েছে",
+      msgBackupInvalid: "ব্যাকআপ ফাইলটি সঠিক নয়",
+      msgTextsReset: "সব লেখা ডিফল্ট অবস্থায় ফিরিয়ে আনা হয়েছে",
+      confirmDelItem: name => `“${name}” তালিকা থেকে মুছে ফেলবেন?`,
+      confirmDelCat: name => `“${name}” ক্যাটাগরি ও এর সব আইটেম মুছে ফেলবেন?`,
+      confirmClearChecks: "সব আইটেমের মার্ক তুলে দেবেন? দাম ও আইটেম থাকবে।",
+      confirmResetTexts: "আপনার কাস্টম করা সব লেখা মুছে ডিফল্ট লেখা ফিরিয়ে আনবেন?",
+      catMap: {
+        "🥩 মাংস, মাছ ও ডিম": "🥩 মাংস, মাছ ও ডিম",
+        "🍚 চাল, ডাল ও খাবার": "🍚 চাল, ডাল ও খাবার",
+        "🥬 শাকসবজি ও ফল": "🥬 শাকসবজি ও ফল",
+        "🧂 মসলা": "🧂 মসলা",
+        "🥛 দুধ ও পানীয়": "🥛 দুধ ও পানীয়",
+        "🧴 নিত্যপ্রয়োজনীয় ও প্রসাধনী": "🧴 নিত্যপ্রয়োজনীয় ও প্রসাধনী"
+      }
+    },
+    en: {
+      pageTitle: "Personal Market Manager",
+      appTitle: "🛒 Personal Market Manager",
+      appSubtitle: "Offline Ready • Edit Qty & Price • PDF Receipt",
+      fontLabel: "Text Size:",
+      fontNormal: "A",
+      fontLarge: "A+",
+      fontXLarge: "A++",
+      editModeOff: "✏️ Edit Texts",
+      editModeOn: "✅ Done Editing",
+      editBannerText: "Edit Mode ON: Tap any dashed text to edit it, or delete entire categories.",
+      resetTexts: "Reset Default Texts",
+      dashTitle: "💰 Budget Dashboard",
+      budgetLabel: "Total Budget (৳)",
+      spentLabel: "Total Spent",
+      leftLabel: "Remaining",
+      checkedLabel: "Checked",
+      saveBtn: "💾 Save",
+      exportBtn: "⬇️ Backup",
+      importBtn: "⬆️ Import",
+      clearChecks: "Clear Checks",
+      savedStatus: "✓ Auto-saved on device",
+      saveErrorStatus: "Could not save — please download a backup",
+      offlineNote: "<strong>📴 Use Offline:</strong> Open this file in your phone browser and tap <b>“Add to Home Screen”</b> from the menu (⋮ or Share) to use it like an app without internet.",
+      addTitle: "➕ Add New Item",
+      newNameLabel: "Item Name",
+      newNamePlaceholder: "e.g., Potato",
+      newQtyLabel: "Quantity",
+      newQtyPlaceholder: "e.g., 2 kg",
+      newPriceLabel: "Price (৳)",
+      newPricePlaceholder: "e.g., 80",
+      newCatLabel: "Category",
+      addItemBtn: "➕ Add to List",
+      listTitle: "🧾 Shopping List",
+      receiptTitle: "Shopping Receipt",
+      receiptSubtitle: "PERSONAL MARKET MANAGER",
+      dateLabel: "Date:",
+      receiptNoLabel: "Receipt:",
+      thItem: "Item",
+      thQty: "Qty",
+      thPrice: "Price (৳)",
+      tfootSpent: "Total Spent",
+      tfootBudget: "Budget",
+      tfootLeft: "Remaining",
+      receiptFooter: "Thank you for shopping!",
+      emptyReceipt: "No items checked yet",
+      pdfBtn: "📄 Save as PDF",
+      printBtn: "🖨️ Print",
+      pdfHint: "Tap Save as PDF and choose “Save as PDF” in the print dialog.",
+      confirmCancel: "Cancel",
+      confirmOk: "Yes, Confirm",
+      catDelBtn: "🗑️ Delete",
+      qtyPlaceholder: "Qty",
+      pricePlaceholder: "৳ Price",
+      unnamedItem: "Unnamed Item",
+      otherCategory: "Others",
+      msgEnterName: "Please enter an item name",
+      msgItemAdded: name => `“${name}” added to list`,
+      msgItemDeleted: "Item deleted",
+      msgCatDeleted: "Category deleted",
+      msgSaved: "Saved to device",
+      msgChecksCleared: "All checkmarks cleared",
+      msgBackupExported: "Downloading backup file",
+      msgBackupImported: "Backup imported successfully",
+      msgBackupInvalid: "Invalid backup file",
+      msgTextsReset: "Default texts restored",
+      confirmDelItem: name => `Delete “${name}” from the list?`,
+      confirmDelCat: name => `Delete category “${name}” and all its items?`,
+      confirmClearChecks: "Clear all checkmarks? Items and prices will remain.",
+      confirmResetTexts: "Reset all custom titles and labels back to defaults?",
+      catMap: {
+        "🥩 মাংস, মাছ ও ডিম": "🥩 Meat, Fish & Eggs",
+        "🍚 চাল, ডাল ও খাবার": "🍚 Rice, Lentils & Pantry",
+        "🥬 শাকসবজি ও ফল": "🥬 Vegetables & Fruits",
+        "🧂 মসলা": "🧂 Spices",
+        "🥛 দুধ ও পানীয়": "🥛 Milk & Drinks",
+        "🧴 নিত্যপ্রয়োজনীয় ও প্রসাধনী": "🧴 Essentials & Toiletries"
+      }
+    }
+  };
+
+  // Seed grocery items (Bengali default preserved)
+  const seed = [
+    ["🥩 মাংস, মাছ ও ডিম", [
+      ["গরুর মাংস", "৩ কেজি"], ["খাসির মাংস", "৩ কেজি"], ["সোনালী মুরগি", "৪ পিস"],
+      ["ব্রয়লার মুরগি", "১ পিস"], ["রুই মাছ", "৩ কেজি"], ["চিংড়ি মাছ", "১ কেজি"],
+      ["অন্য মাছ", "১ কেজি"], ["ডিম", "১ ডজন"]
+    ]],
+    ["🍚 চাল, ডাল ও খাবার", [
+      ["পোলার চাল", "৩ কেজি"], ["ভাতের চাল", "৫ কেজি"], ["মুগ ডাল", "০.৫ কেজি"],
+      ["সেমাই", "০.৫ কেজি"], ["নুডলস", "৮ পিসের ২ প্যাকেট"], ["লবণ", "১ কেজি"],
+      ["বিস্কুট", ""], ["কিসমিস", ""]
+    ]],
+    ["🥬 শাকসবজি ও ফল", [
+      ["পেঁয়াজ", "৫ কেজি"], ["কাঁচা মরিচ", "০.৫ কেজি"], ["টমেটো", "২ কেজি"],
+      ["ফুলকপি", "১ পিস"], ["শিম", "১ কেজি"], ["শসা", "২ কেজি"],
+      ["লেবু", "২ হালি"], ["গাজর", "০.৫ কেজি"]
+    ]],
+    ["🧂 মসলা", [["এলাচি", ""], ["দারুচিনি", ""], ["জিরা", ""]]],
+    ["🥛 দুধ ও পানীয়", [
+      ["গরুর দুধ", "২ কেজি"], ["গুঁড়া দুধ (১০ টাকার প্যাকেট)", "৪ পিস"],
+      ["মোজো", "২ লিটার"], ["ওরস্যালাইন", "৫ প্যাকেট"]
+    ]],
+    ["🧴 নিত্যপ্রয়োজনীয় ও প্রসাধনী", [
+      ["চা পাতা", "০.৫ কেজি"], ["টয়লেট টিস্যু", "২ পিস"], ["হ্যান্ডওয়াশ", "১ পিস"],
+      ["সাবান", "২ পিস"], ["Bright Beauty", "৩৫ গ্রাম"], ["শ্যাম্পু", "১২ পিস"], ["ভিম", ""]
+    ]]
+  ];
+
+  const categoryNames = seed.map(x => x[0]);
+  const makeId = () => (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : String(Date.now() + Math.random());
+
+  // State
+  let items = [];
+  seed.forEach(([cat, arr]) =>
+    arr.forEach(([name, qty]) =>
+      items.push({ id: makeId(), name, qty, price: "", checked: false, category: cat })
+    )
+  );
+  let budget = "10000";
+  let lang = "bn";
+  let customTexts = {};     // e.g. { appTitle: "My List", ... }
+  let customCatNames = {};  // e.g. { "🧂 মসলা": "My Spices" }
+  let editMode = false;
+
+  const t = () => i18n[lang] || i18n.bn;
+  const getText = key => (customTexts[key] !== undefined && customTexts[key] !== "") ? customTexts[key] : t()[key];
+  const getCatLabel = catKey => {
+    if (customCatNames[catKey] !== undefined && customCatNames[catKey] !== "") return customCatNames[catKey];
+    return t().catMap[catKey] || catKey;
+  };
+
+  const fmt = n => "৳" + Number(n || 0).toLocaleString(lang === "bn" ? "en-BD" : "en-US");
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  // Toast helper
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  // Custom Confirm Modal
+  let confirmAction = null;
+  const modal = document.getElementById("confirmModal");
+  function askConfirm(message, onOk) {
+    document.getElementById("confirmMessage").textContent = message;
+    confirmAction = onOk;
+    modal.classList.add("open");
+  }
+  document.getElementById("confirmCancel").addEventListener("click", () => {
+    modal.classList.remove("open");
+    confirmAction = null;
+  });
+  document.getElementById("confirmOk").addEventListener("click", () => {
+    modal.classList.remove("open");
+    if (typeof confirmAction === "function") confirmAction();
+    confirmAction = null;
+  });
+
+  // Persist & Save
+  function save() {
+    try {
+      localStorage.setItem("personalMarketManagerV2", JSON.stringify({
+        items, budget, lang, customTexts, customCatNames
+      }));
+      document.getElementById("status").textContent = t().savedStatus;
+    } catch (e) {
+      document.getElementById("status").textContent = t().saveErrorStatus;
+    }
+  }
+
+  // Apply Language & Custom Texts to all static elements
+  function applyUITexts() {
+    const dict = t();
+    document.documentElement.lang = lang;
+    document.title = getText("pageTitle") || dict.pageTitle;
+
+    // Language active buttons
+    document.querySelectorAll(".lang-btn").forEach(btn =>
+      btn.classList.toggle("active", btn.dataset.lang === lang)
+    );
+
+    // Editable headings/subtitles
+    document.querySelectorAll("[data-text-key]").forEach(el => {
+      const key = el.dataset.textKey;
+      el.textContent = getText(key);
+    });
+
+    // Top bar controls
+    document.getElementById("fontLabel").textContent = dict.fontLabel;
+    document.getElementById("fontNormalBtn").textContent = dict.fontNormal;
+    document.getElementById("fontLargeBtn").textContent = dict.fontLarge;
+    document.getElementById("fontXLargeBtn").textContent = dict.fontXLarge;
+
+    const editBtn = document.getElementById("editModeBtn");
+    editBtn.textContent = editMode ? dict.editModeOn : dict.editModeOff;
+    editBtn.classList.toggle("active", editMode);
+    document.getElementById("editBannerText").textContent = dict.editBannerText;
+    document.getElementById("resetTextsBtn").textContent = dict.resetTexts;
+
+    // Dashboard
+    document.getElementById("budgetLabel").textContent = dict.budgetLabel;
+    document.getElementById("spentLabel").textContent = dict.spentLabel;
+    document.getElementById("leftLabel").textContent = dict.leftLabel;
+    document.getElementById("checkedLabel").textContent = dict.checkedLabel;
+    document.getElementById("saveBtn").textContent = dict.saveBtn;
+    document.getElementById("exportBtn").textContent = dict.exportBtn;
+    document.getElementById("importBtn").textContent = dict.importBtn;
+    document.getElementById("clearChecks").textContent = dict.clearChecks;
+    document.getElementById("offlineNote").innerHTML = dict.offlineNote;
+
+    // Add form
+    document.getElementById("newNameLabel").textContent = dict.newNameLabel;
+    document.getElementById("newName").placeholder = dict.newNamePlaceholder;
+    document.getElementById("newQtyLabel").textContent = dict.newQtyLabel;
+    document.getElementById("newQty").placeholder = dict.newQtyPlaceholder;
+    document.getElementById("newPriceLabel").textContent = dict.newPriceLabel;
+    document.getElementById("newPrice").placeholder = dict.newPricePlaceholder;
+    document.getElementById("newCatLabel").textContent = dict.newCatLabel;
+    document.getElementById("addItem").textContent = dict.addItemBtn;
+
+    // Receipt static labels
+    document.getElementById("dateLabel").textContent = dict.dateLabel;
+    document.getElementById("receiptNoLabel").textContent = dict.receiptNoLabel;
+    document.getElementById("thItem").textContent = dict.thItem;
+    document.getElementById("thQty").textContent = dict.thQty;
+    document.getElementById("thPrice").textContent = dict.thPrice;
+    document.getElementById("tfootSpent").textContent = dict.tfootSpent;
+    document.getElementById("tfootBudget").textContent = dict.tfootBudget;
+    document.getElementById("tfootLeft").textContent = dict.tfootLeft;
+    document.getElementById("pdfBtn").textContent = dict.pdfBtn;
+    document.getElementById("printBtn").textContent = dict.printBtn;
+    document.getElementById("pdfHint").textContent = dict.pdfHint;
+
+    // Modal
+    document.getElementById("confirmCancel").textContent = dict.confirmCancel;
+    document.getElementById("confirmOk").textContent = dict.confirmOk;
+
+    // Populate category dropdown
+    populateCategorySelect();
+  }
+
+  function populateCategorySelect() {
+    const catSelect = document.getElementById("newCategory");
+    const prev = catSelect.value;
+    catSelect.innerHTML = "";
+    const allCats = [...new Set([...categoryNames, ...items.map(x => x.category || "অন্যান্য")])];
+    allCats.forEach(c => {
+      const o = document.createElement("option");
+      o.value = c;
+      o.textContent = (c === "অন্যান্য" && !customCatNames[c]) ? t().otherCategory : getCatLabel(c);
+      catSelect.appendChild(o);
+    });
+    if (prev && allCats.includes(prev)) catSelect.value = prev;
+  }
+
+  // Edit Mode Toggle
+  function setEditMode(enabled) {
+    editMode = enabled;
+    document.body.classList.toggle("edit-mode", editMode);
+    document.querySelectorAll(".editable").forEach(el => {
+      el.contentEditable = editMode ? "true" : "false";
+    });
+    document.getElementById("editModeBtn").textContent = editMode ? t().editModeOn : t().editModeOff;
+    document.getElementById("editModeBtn").classList.toggle("active", editMode);
+  }
+
+  document.getElementById("editModeBtn").addEventListener("click", () => {
+    setEditMode(!editMode);
+  });
+
+  // Save inline edits to customTexts
+  document.querySelectorAll("[data-text-key]").forEach(el => {
+    el.addEventListener("blur", () => {
+      const key = el.dataset.textKey;
+      const val = el.textContent.trim();
+      if (val) customTexts[key] = val;
+      else delete customTexts[key];
+      save();
+    });
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        el.blur();
+      }
+    });
+  });
+
+  // Reset Custom Texts
+  document.getElementById("resetTextsBtn").addEventListener("click", () => {
+    askConfirm(t().confirmResetTexts, () => {
+      customTexts = {};
+      customCatNames = {};
+      save();
+      applyUITexts();
+      render();
+      showToast(t().msgTextsReset);
+    });
+  });
+
+  // Language switcher
+  document.querySelectorAll(".lang-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      lang = btn.dataset.lang;
+      save();
+      applyUITexts();
+      render();
+    });
+  });
+
+  // Font Size Controller
+  const fontButtons = document.querySelectorAll(".font-btn");
+  function applyFontSize(sizeClass) {
+    const allowed = ["font-normal", "font-large", "font-xlarge"];
+    const valid = allowed.includes(sizeClass) ? sizeClass : "font-large";
+    document.documentElement.classList.remove(...allowed);
+    document.documentElement.classList.add(valid);
+    fontButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.size === valid));
+    try { localStorage.setItem("marketFontSize", valid); } catch (e) {}
+  }
+  fontButtons.forEach(btn =>
+    btn.addEventListener("click", () => applyFontSize(btn.dataset.size))
+  );
+  try {
+    applyFontSize(localStorage.getItem("marketFontSize") || "font-large");
+  } catch (e) {
+    applyFontSize("font-large");
+  }
+
+  function total() {
+    return items.reduce((s, x) => s + (parseFloat(x.price) || 0), 0);
+  }
+
+  function refresh() {
+    const sum = total();
+    const b = Number(budget) || 0;
+    const leftVal = b - sum;
+    const done = items.filter(x => x.checked).length;
+
+    document.getElementById("spent").textContent = fmt(sum);
+    const leftEl = document.getElementById("left");
+    leftEl.textContent = fmt(leftVal);
+    leftEl.classList.toggle("over-budget", leftVal < 0);
+
+    document.getElementById("checkedCount").textContent = `${done}/${items.length}`;
+    document.getElementById("bar").style.width = (items.length ? (done / items.length) * 100 : 0) + "%";
+
+    document.getElementById("receiptSpent").textContent = fmt(sum);
+    document.getElementById("receiptBudget").textContent = fmt(b);
+    document.getElementById("receiptLeft").textContent = fmt(leftVal);
+    document.getElementById("date").textContent = new Date().toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US");
+    document.getElementById("receiptNo").textContent = "MKT-" + new Date().toISOString().slice(0, 10).replaceAll("-", "");
+
+    const tbody = document.getElementById("receiptRows");
+    tbody.innerHTML = "";
+    const checkedItems = items.filter(x => x.checked);
+    if (!checkedItems.length) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="3" style="text-align:center;color:#66758b;padding:14px;">${esc(t().emptyReceipt)}</td>`;
+      tbody.appendChild(tr);
+    } else {
+      checkedItems.forEach(x => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${esc(x.name)}</td><td>${esc(x.qty || "—")}</td><td>${fmt(x.price || 0)}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+  }
+
+  function render() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    const cats = [...new Set([...categoryNames, ...items.map(x => x.category || "অন্যান্য")])];
+
+    cats.forEach(cat => {
+      const catItems = items.filter(x => x.category === cat);
+      if (!catItems.length) return;
+
+      const catDisplay = (cat === "অন্যান্য" && !customCatNames[cat]) ? t().otherCategory : getCatLabel(cat);
+
+      const head = document.createElement("div");
+      head.className = "categoryhead";
+      head.innerHTML = `
+        <input type="text" class="cat-title-input" value="${esc(catDisplay)}" aria-label="Category Name">
+        <div class="cat-actions">
+          <span class="badge">${catItems.filter(x => x.checked).length}/${catItems.length}</span>
+          <button type="button" class="cat-del-btn" title="${esc(t().catDelBtn)}">${esc(t().catDelBtn)}</button>
+        </div>
+      `;
+
+      const catInput = head.querySelector(".cat-title-input");
+      catInput.addEventListener("change", () => {
+        const val = catInput.value.trim();
+        if (val) customCatNames[cat] = val;
+        else delete customCatNames[cat];
+        save();
+        populateCategorySelect();
+      });
+
+      head.querySelector(".cat-del-btn").addEventListener("click", () => {
+        askConfirm(t().confirmDelCat(catDisplay), () => {
+          items = items.filter(x => x.category !== cat);
+          delete customCatNames[cat];
+          save();
+          populateCategorySelect();
+          render();
+          showToast(t().msgCatDeleted);
+        });
+      });
+
+      list.appendChild(head);
+
+      catItems.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "item" + (item.checked ? " checked" : "");
+        div.innerHTML = `
+          <div class="item-top">
+            <input type="checkbox" aria-label="Checked" ${item.checked ? "checked" : ""}>
+            <input type="text" class="name" aria-label="Item name" value="${esc(item.name)}">
+          </div>
+          <div class="item-controls">
+            <input type="text" class="qty" aria-label="Quantity" placeholder="${esc(t().qtyPlaceholder)}" value="${esc(item.qty)}">
+            <input type="number" class="price" aria-label="Price" min="0" inputmode="decimal" placeholder="${esc(t().pricePlaceholder)}" value="${esc(item.price)}">
+            <button type="button" class="red del" title="Delete" aria-label="Delete">×</button>
+          </div>
+        `;
+
+        const check = div.querySelector('input[type="checkbox"]');
+        const name = div.querySelector(".name");
+        const qty = div.querySelector(".qty");
+        const price = div.querySelector(".price");
+        const del = div.querySelector(".del");
+
+        check.addEventListener("change", () => {
+          item.checked = check.checked;
+          div.classList.toggle("checked", item.checked);
+          head.querySelector(".badge").textContent = `${catItems.filter(x => x.checked).length}/${catItems.length}`;
+          save();
+          refresh();
+        });
+        name.addEventListener("change", () => {
+          item.name = name.value.trim() || t().unnamedItem;
+          name.value = item.name;
+          save();
+          refresh();
+        });
+        qty.addEventListener("change", () => {
+          item.qty = qty.value;
+          save();
+          refresh();
+        });
+        price.addEventListener("input", () => {
+          item.price = price.value;
+          save();
+          refresh();
+        });
+        del.addEventListener("click", () => {
+          askConfirm(t().confirmDelItem(item.name), () => {
+            items = items.filter(x => x.id !== item.id);
+            save();
+            render();
+            showToast(t().msgItemDeleted);
+          });
+        });
+
+        list.appendChild(div);
+      });
+    });
+
+    refresh();
+  }
+
+  // Budget & Action Listeners
+  document.getElementById("budget").addEventListener("input", e => {
+    budget = e.target.value;
+    save();
+    refresh();
+  });
+
+  document.getElementById("addItem").addEventListener("click", () => {
+    const nameInput = document.getElementById("newName");
+    const name = nameInput.value.trim();
+    if (!name) {
+      showToast(t().msgEnterName);
+      nameInput.focus();
+      return;
+    }
+    items.push({
+      id: makeId(),
+      name,
+      qty: document.getElementById("newQty").value.trim(),
+      price: document.getElementById("newPrice").value,
+      checked: false,
+      category: document.getElementById("newCategory").value
+    });
+    nameInput.value = "";
+    document.getElementById("newQty").value = "";
+    document.getElementById("newPrice").value = "";
+    save();
+    render();
+    showToast(t().msgItemAdded(name));
+  });
+
+  document.getElementById("saveBtn").addEventListener("click", () => {
+    save();
+    showToast(t().msgSaved);
+  });
+
+  document.getElementById("clearChecks").addEventListener("click", () => {
+    askConfirm(t().confirmClearChecks, () => {
+      items.forEach(x => x.checked = false);
+      save();
+      render();
+      showToast(t().msgChecksCleared);
+    });
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ items, budget, lang, customTexts, customCatNames }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "market-manager-backup.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast(t().msgBackupExported);
+  });
+
+  document.getElementById("importBtn").addEventListener("click", () => {
+    document.getElementById("importFile").click();
+  });
+
+  document.getElementById("importFile").addEventListener("change", e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!Array.isArray(d.items)) throw new Error();
+        items = d.items;
+        budget = d.budget ?? 10000;
+        if (d.lang === "bn" || d.lang === "en") lang = d.lang;
+        if (d.customTexts && typeof d.customTexts === "object") customTexts = d.customTexts;
+        if (d.customCatNames && typeof d.customCatNames === "object") customCatNames = d.customCatNames;
+        document.getElementById("budget").value = budget;
+        save();
+        applyUITexts();
+        render();
+        showToast(t().msgBackupImported);
+      } catch (err) {
+        showToast(t().msgBackupInvalid);
+      }
+      e.target.value = "";
+    };
+    r.readAsText(f);
+  });
+
+  document.getElementById("pdfBtn").addEventListener("click", () => window.print());
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+  // Load saved state
+  try {
+    const d = JSON.parse(localStorage.getItem("personalMarketManagerV2"));
+    if (d && Array.isArray(d.items)) {
+      items = d.items;
+      budget = d.budget ?? 10000;
+      if (d.lang === "bn" || d.lang === "en") lang = d.lang;
+      if (d.customTexts && typeof d.customTexts === "object") customTexts = d.customTexts;
+      if (d.customCatNames && typeof d.customCatNames === "object") customCatNames = d.customCatNames;
+    }
+  } catch (e) {}
+
+  document.getElementById("budget").value = budget;
+  applyUITexts();
+  render();
+</script>
+</body>
+</html>
